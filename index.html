@@ -1,64 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rally All — Game Studio</title>
-  <link rel="icon" type="image/jpeg" href="images/RA_brandmark_B.png">
+  <link rel="icon" type="image/jpeg" href="images/RA_brandmark_B.jpg">
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 680px;
-      margin: 60px auto;
-      padding: 0 20px;
+      margin: 0;
+      padding: 60px 20px;
       line-height: 1.6;
-      color: #222;
+      color: #f2f4f7;
+      min-height: 100vh;
+      box-sizing: border-box;
+
+      /* Full-screen concrete RALLY ALL background */
+      background-color: #141414;
+      background-image: 
+        linear-gradient(rgba(15, 17, 20, 0.55), rgba(15, 17, 20, 0.65)),
+        url("images/rally_all_soft_shadow.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
     }
-    h1 { 
-      margin-bottom: 0.2em; 
+
+    .content-card {
+      max-width: 680px;
+      margin: 0 auto;
+      background: rgba(18, 20, 24, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 36px 40px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 0.2em;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      color: #ffffff;
     }
+
     .inline-mark {
       height: 1em;
       width: auto;
     }
+
     .corner-mark {
       position: fixed;
       top: 20px;
       right: 24px;
       z-index: 1000;
     }
+
     .corner-mark img {
       height: 36px;
       width: auto;
       display: block;
     }
-    .subtitle { color: #555; margin-top: 0; }
-    footer { margin-top: 3em; font-size: 0.9em; color: #666; }
+
+    .subtitle {
+      color: #b0b8c4;
+      margin-top: 0;
+    }
+
+    a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      margin-top: 3em;
+      padding-top: 1.2em;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.9em;
+      color: #9aa3b0;
+    }
   </style>
 </head>
 <body>
   <a href="index.html" class="corner-mark" aria-label="Rally All Home">
-    <img src="images/RA_brandmark_B.png" alt="Rally All">
+    <img src="images/RA_brandmark_B.jpg" alt="Rally All">
   </a>
 
-  <h1>
-    Rally All
-    <img src="images/RA_brandmark_B.png" alt="" class="inline-mark">
-  </h1>
-  <p class="subtitle">Independent Digital &amp; Tabletop Game Studio</p>
+  <main class="content-card">
+    <h1>
+      Rally All
+      <img src="images/RA_brandmark_B.jpg" alt="" class="inline-mark">
+    </h1>
+    <p class="subtitle">Independent Digital &amp; Tabletop Game Studio</p>
+    <p>Rally All develops original strategy games, digital tabletop adaptations, and multiplayer experiences for desktop, mobile, and web platforms.</p>
 
-  <p>Rally All develops original strategy games, digital tabletop adaptations, and multiplayer experiences for desktop, mobile, and web platforms.</p>
+    <h2>Contact</h2>
+    <p>For support, business inquiries, or press information, reach us at: <a href="mailto:dev@rallyallgames.com">dev@rallyallgames.com</a></p>
 
-  <h2>Contact</h2>
-  <p>For support, business inquiries, or press information, reach us at:<br>
-  <a href="mailto:dev@rallyallgames.com">dev@rallyallgames.com</a></p>
-
-  <footer>
-    <p>&copy; 2026 Rally All LLC &middot; <a href="privacy.html">Privacy Policy</a></p>
-  </footer>
+    <footer>
+      © 2026 Rally All LLC · <a href="privacy.html">Privacy Policy</a>
+    </footer>
+  </main>
 </body>
-
-<!--push-->
-
 </html>
