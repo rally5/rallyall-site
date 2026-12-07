@@ -3,14 +3,20 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
     <title>Football Pick 'em — Rally All</title>
     <link rel="icon" type="image/png" href="../images/RA_brandmark_B.png">
     <style>
       html, body {
-        width: 100%;
-        height: 100%;
         margin: 0;
         padding: 0;
+        border: 0;
+        width: 100%;
+        height: 100%;
+        overscroll-behavior: none;
+      }
+
+      body:not(.unity-mobile-body) {
         background: #141414;
         overflow: hidden;
         display: flex;
@@ -19,18 +25,35 @@
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       }
 
-      #unity-canvas {
-        background: #231F20;
+      body:not(.unity-mobile-body) #unity-canvas {
         display: block;
         width: min(100vw, calc(100vh * 9 / 16));
         height: min(100vh, calc(100vw * 16 / 9));
       }
 
-      body.unity-mobile #unity-canvas {
+      html.unity-mobile-html,
+      body.unity-mobile-body {
         position: fixed;
         inset: 0;
         width: 100%;
         height: 100%;
+        overflow: hidden;
+        text-align: left;
+        touch-action: none;
+      }
+
+      body.unity-mobile-body #unity-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      /* Prevent iOS Safari auto-zoom when Unity focuses its mobile keyboard input */
+      input, textarea {
+        font-size: 16px !important;
       }
 
       #loading-bar {
@@ -43,6 +66,7 @@
         align-items: center;
         gap: 10px;
         color: #e5e7eb;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         font-size: 14px;
         pointer-events: none;
       }
@@ -80,25 +104,26 @@
         background: rgba(36, 40, 48, 0.95);
       }
 
-      body.unity-mobile #fullscreen-btn {
+      body.unity-mobile-body #fullscreen-btn {
         display: none !important;
       }
     </style>
   </head>
-  <body>
-    <canvas id="unity-canvas" width="1080" height="1920" tabindex="-1"></canvas>
+  <body style="text-align: center; padding: 0; border: 0; margin: 0;">
+    <canvas id="unity-canvas" width=1080 height=1920 tabindex="-1" style="background: #231F20"></canvas>
     <div id="loading-bar">
       <div>Loading Football Pick 'em...</div>
       <div id="loading-track"><div id="loading-fill"></div></div>
     </div>
     <button id="fullscreen-btn" type="button">Fullscreen</button>
-
     <script src="Build/PickBuilds.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
       var loadingBar = document.querySelector("#loading-bar");
       var loadingFill = document.querySelector("#loading-fill");
       var fullscreenBtn = document.querySelector("#fullscreen-btn");
+      var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
       var config = {
         arguments: [],
@@ -109,14 +134,144 @@
         companyName: "rallyall",
         productName: "Football Pick 'em",
         productVersion: "1.0.12626",
+        // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
+        // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
       };
 
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        var meta = document.createElement("meta");
-        meta.name = "viewport";
-        meta.content = "width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes";
-        document.getElementsByTagName("head")[0].appendChild(meta);
-        document.body.classList.add("unity-mobile");
+      if (isMobile) {
+        document.documentElement.classList.add("unity-mobile-html");
+        document.body.classList.add("unity-mobile-body");
+
+        canvas.style.width = "100%";
+        canvas.style.height = "100%";
+        canvas.style.position = "fixed";
+        canvas.style.top = "0";
+        canvas.style.left = "0";
+
+        document.body.style.textAlign = "left";
+
+
+        var restoreTimers = [];
+        var isSyntheticResize = false;
+
+        function getUnityMobileInputBar() {
+          var children = document.body.children;
+          for (var i = 0; i < children.length; i++) {
+            var el = children[i];
+            if (el.tagName === "DIV" && el.id !== "unity-footer") {
+              if (el.querySelector("input, textarea") && el.querySelector("button")) {
+                return el;
+              }
+            }
+          }
+          return null;
+        }
+
+        function isTextInputActive() {
+          var active = document.activeElement;
+          return !!(active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"));
+        }
+
+        function syncMobileViewport() {
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+
+          canvas.style.top = "0";
+          canvas.style.left = "0";
+          canvas.style.width = "100%";
+          canvas.style.height = "100%";
+
+          var inputBar = getUnityMobileInputBar();
+          if (inputBar) {
+            var keyboardOffset = 0;
+            if (window.visualViewport) {
+              keyboardOffset = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
+            }
+            inputBar.style.bottom = keyboardOffset + "px";
+            inputBar.style.zIndex = "9999";
+          }
+        }
+
+        function triggerUnityResizeSync() {
+          if (isTextInputActive()) return;
+          isSyntheticResize = true;
+          try {
+            window.dispatchEvent(new Event("resize"));
+          } finally {
+            isSyntheticResize = false;
+          }
+        }
+
+        function clearRestoreTimers() {
+          while (restoreTimers.length > 0) {
+            clearTimeout(restoreTimers.pop());
+          }
+        }
+
+        function scheduleViewportRestore() {
+          clearRestoreTimers();
+          syncMobileViewport();
+
+          var delays = [60, 250, 450];
+          for (var i = 0; i < delays.length; i++) {
+            (function(isFinal) {
+              restoreTimers.push(setTimeout(function() {
+                syncMobileViewport();
+                if (isFinal) {
+                  triggerUnityResizeSync();
+                }
+              }, delays[i]));
+            })(i === delays.length - 1);
+          }
+        }
+
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", function() {
+            syncMobileViewport();
+            if (!isTextInputActive()) {
+              scheduleViewportRestore();
+            }
+          });
+          window.visualViewport.addEventListener("scroll", function() {
+            syncMobileViewport();
+            if (!isTextInputActive()) {
+              scheduleViewportRestore();
+            }
+          });
+        }
+
+        document.addEventListener("focusin", function() {
+          syncMobileViewport();
+          setTimeout(syncMobileViewport, 100);
+          setTimeout(syncMobileViewport, 300);
+        });
+
+        document.addEventListener("focusout", function() {
+          scheduleViewportRestore();
+        });
+
+        window.addEventListener("resize", function() {
+          if (isSyntheticResize) return;
+          scheduleViewportRestore();
+        });
+
+        window.addEventListener("orientationchange", function() {
+          scheduleViewportRestore();
+        });
+
+        if (typeof MutationObserver !== "undefined") {
+          var observer = new MutationObserver(function() {
+            if (getUnityMobileInputBar()) {
+              syncMobileViewport();
+              setTimeout(syncMobileViewport, 100);
+              setTimeout(syncMobileViewport, 300);
+            } else {
+              scheduleViewportRestore();
+            }
+          });
+          observer.observe(document.body, { childList: true });
+        }
       } else {
         config.matchWebGLToCanvasSize = false;
       }
@@ -125,13 +280,16 @@
         loadingFill.style.width = (100 * progress) + "%";
       }).then((unityInstance) => {
         loadingBar.style.display = "none";
-        fullscreenBtn.style.display = "block";
-        fullscreenBtn.onclick = () => {
-          unityInstance.SetFullscreen(1);
-        };
+        if (!isMobile) {
+          fullscreenBtn.style.display = "block";
+          fullscreenBtn.onclick = () => {
+            unityInstance.SetFullscreen(1);
+          };
+        }
       }).catch((message) => {
         alert(message);
       });
     </script>
+    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ba7833f0cd2d442abb13ebe98aa5c385"}'></script><!-- End Cloudflare Web Analytics -->
   </body>
 </html>
