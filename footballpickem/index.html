@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+    <meta id="unity-viewport-meta" name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual">
     <title>Football Pick 'em — Rally All</title>
     <link rel="icon" type="image/png" href="../images/RA_brandmark_B.png">
     <style>
@@ -31,10 +31,33 @@
         height: min(100vh, calc(100vw * 16 / 9));
       }
 
+      @media (hover: none) and (pointer: coarse) {
+        html, body {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          text-align: left;
+          touch-action: none;
+        }
+
+        #unity-canvas {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          display: block;
+        }
+      }
+
       html.unity-mobile-html,
       body.unity-mobile-body {
         position: fixed;
-        inset: 0;
+        top: 0;
+        left: 0;
         width: 100%;
         height: 100%;
         overflow: hidden;
@@ -51,9 +74,9 @@
         display: block;
       }
 
-      /* Prevent iOS Safari auto-zoom when Unity focuses its mobile keyboard input */
+      /* Prevent iOS Safari / Android Chrome auto-zoom on hidden Unity inputs */
       input, textarea {
-        font-size: 16px !important;
+        font-size: 18px !important;
       }
 
       #loading-bar {
@@ -119,40 +142,30 @@
     <script src="Build/PickBuilds.loader.js"></script>
     <script>
       var canvas = document.querySelector("#unity-canvas");
-      var loadingBar = document.querySelector("#loading-bar");
-      var loadingFill = document.querySelector("#loading-fill");
-      var fullscreenBtn = document.querySelector("#fullscreen-btn");
       var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-
-      var config = {
-        arguments: [],
-        dataUrl: "Build/PickBuilds.data.unityweb",
-        frameworkUrl: "Build/PickBuilds.framework.js.unityweb",
-        codeUrl: "Build/PickBuilds.wasm.unityweb",
-        streamingAssetsUrl: "StreamingAssets",
-        companyName: "rallyall",
-        productName: "Football Pick 'em",
-        productVersion: "1.0.12626",
-        // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
-        // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
-      };
 
       if (isMobile) {
         document.documentElement.classList.add("unity-mobile-html");
         document.body.classList.add("unity-mobile-body");
-
-        canvas.style.width = "100%";
-        canvas.style.height = "100%";
-        canvas.style.position = "fixed";
-        canvas.style.top = "0";
-        canvas.style.left = "0";
-
         document.body.style.textAlign = "left";
 
 
+        var viewportMeta = document.getElementById("unity-viewport-meta");
+        var baseViewportContent = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual";
+        var lockedWidth = window.innerWidth;
+        var lockedHeight = window.innerHeight;
+        var lastIsLandscape = lockedWidth > lockedHeight;
         var restoreTimers = [];
         var isSyntheticResize = false;
+
+        function applyLockedCanvasSize() {
+          canvas.style.position = "fixed";
+          canvas.style.top = "0px";
+          canvas.style.left = "0px";
+          canvas.style.width = lockedWidth + "px";
+          canvas.style.height = lockedHeight + "px";
+        }
 
         function getUnityMobileInputBar() {
           var children = document.body.children;
@@ -167,34 +180,151 @@
           return null;
         }
 
+        function isUnityMobileInput(el) {
+          if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return false;
+          var parent = el.parentElement;
+          return !!(parent && parent.parentElement === document.body && parent.id !== "unity-footer" && parent.querySelector("button"));
+        }
+
         function isTextInputActive() {
           var active = document.activeElement;
           return !!(active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"));
         }
 
-        function syncMobileViewport() {
-          window.scrollTo(0, 0);
-          document.documentElement.scrollTop = 0;
-          document.body.scrollTop = 0;
+        function styleAndPinInputBarToTop(inputBar) {
+          if (!inputBar) return;
 
-          canvas.style.top = "0";
-          canvas.style.left = "0";
-          canvas.style.width = "100%";
-          canvas.style.height = "100%";
+          inputBar.style.position = "fixed";
+          inputBar.style.top = "0px";
+          inputBar.style.bottom = "auto";
+          inputBar.style.left = "0px";
+          inputBar.style.right = "0px";
+          inputBar.style.width = "100%";
+          inputBar.style.height = "54px";
+          inputBar.style.boxSizing = "border-box";
+          inputBar.style.margin = "0";
+          inputBar.style.padding = "0";
+          inputBar.style.zIndex = "99999";
+          inputBar.style.backgroundColor = "#0F1B2C";
+          inputBar.style.border = "0";
+          inputBar.style.borderBottom = "2px solid #D4AF5A";
+          inputBar.style.borderRadius = "0";
 
-          var inputBar = getUnityMobileInputBar();
-          if (inputBar) {
-            var keyboardOffset = 0;
-            if (window.visualViewport) {
-              keyboardOffset = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
-            }
-            inputBar.style.bottom = keyboardOffset + "px";
-            inputBar.style.zIndex = "9999";
+          var inputEl = inputBar.querySelector("input, textarea");
+          if (inputEl) {
+            inputEl.style.width = "calc(100% - 86px)";
+            inputEl.style.height = "100%";
+            inputEl.style.boxSizing = "border-box";
+            inputEl.style.fontSize = "18px";
+            inputEl.style.color = "#FFFFFF";
+            inputEl.style.backgroundColor = "#152338";
+            inputEl.style.padding = "8px 12px";
+            inputEl.style.border = "0";
+            inputEl.style.borderRadius = "0";
+            inputEl.style.outline = "none";
+          }
+
+          var okBtn = inputBar.querySelector("button");
+          if (okBtn) {
+            okBtn.style.position = "absolute";
+            okBtn.style.right = "0px";
+            okBtn.style.left = "auto";
+            okBtn.style.top = "0px";
+            okBtn.style.width = "86px";
+            okBtn.style.height = "100%";
+            okBtn.style.margin = "0";
+            okBtn.style.padding = "0";
+            okBtn.style.backgroundColor = "#22B84A";
+            okBtn.style.color = "#FFFFFF";
+            okBtn.style.fontSize = "16px";
+            okBtn.style.fontWeight = "bold";
+            okBtn.style.border = "0";
+            okBtn.style.borderRadius = "0";
           }
         }
 
+        // Intercept Unity's MobileKeyboard.js focus() and select() synchronously
+        // BEFORE the browser scrolls or zooms to bottom-left (0, window.innerHeight).
+        var origFocus = HTMLElement.prototype.focus;
+        HTMLElement.prototype.focus = function(options) {
+          if (isUnityMobileInput(this)) {
+            styleAndPinInputBarToTop(this.parentElement);
+            resetBrowserScroll();
+            try {
+              return origFocus.call(this, { preventScroll: true });
+            } catch (e) {
+              return origFocus.call(this);
+            }
+          }
+          return options !== undefined ? origFocus.call(this, options) : origFocus.call(this);
+        };
+
+        function wrapSelect(proto) {
+          if (!proto || !proto.select) return;
+          var origSelect = proto.select;
+          proto.select = function() {
+            if (isUnityMobileInput(this)) {
+              styleAndPinInputBarToTop(this.parentElement);
+              resetBrowserScroll();
+              try {
+                origFocus.call(this, { preventScroll: true });
+              } catch (e) {
+                origFocus.call(this);
+              }
+            }
+            return origSelect.apply(this, arguments);
+          };
+        }
+        wrapSelect(HTMLInputElement.prototype);
+        wrapSelect(HTMLTextAreaElement.prototype);
+
+        function resetBrowserScroll() {
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.documentElement.scrollLeft = 0;
+          document.body.scrollTop = 0;
+          document.body.scrollLeft = 0;
+        }
+
+        function resetViewportZoomIfNeeded() {
+          if (!viewportMeta || !window.visualViewport) return;
+          var vv = window.visualViewport;
+          if (vv.scale > 1.01 || Math.abs(vv.offsetTop) > 1 || Math.abs(vv.offsetLeft) > 1) {
+            viewportMeta.setAttribute("content", baseViewportContent.replace("maximum-scale=1.0", "maximum-scale=1.0001"));
+            setTimeout(function() {
+              viewportMeta.setAttribute("content", baseViewportContent);
+              resetBrowserScroll();
+            }, 30);
+          }
+        }
+
+        function syncMobileViewport(allowSizeUpdate) {
+          resetBrowserScroll();
+
+          var inputBar = getUnityMobileInputBar();
+          if (inputBar) {
+            styleAndPinInputBarToTop(inputBar);
+          }
+
+          if (allowSizeUpdate && !isTextInputActive() && !inputBar) {
+            var w = window.innerWidth;
+            var h = window.innerHeight;
+            var isLandscape = w > h;
+            if (isLandscape !== lastIsLandscape) {
+              lastIsLandscape = isLandscape;
+              lockedWidth = w;
+              lockedHeight = h;
+            } else {
+              lockedWidth = w;
+              lockedHeight = Math.max(lockedHeight, h);
+            }
+          }
+
+          applyLockedCanvasSize();
+        }
+
         function triggerUnityResizeSync() {
-          if (isTextInputActive()) return;
+          if (isTextInputActive() || getUnityMobileInputBar()) return;
           isSyntheticResize = true;
           try {
             window.dispatchEvent(new Event("resize"));
@@ -209,15 +339,21 @@
           }
         }
 
-        function scheduleViewportRestore() {
+        function scheduleViewportRestore(forceFullMeasure) {
           clearRestoreTimers();
-          syncMobileViewport();
+          syncMobileViewport(false);
 
           var delays = [60, 250, 450];
           for (var i = 0; i < delays.length; i++) {
             (function(isFinal) {
               restoreTimers.push(setTimeout(function() {
-                syncMobileViewport();
+                if (isFinal && forceFullMeasure && !isTextInputActive() && !getUnityMobileInputBar()) {
+                  lockedWidth = window.innerWidth;
+                  lockedHeight = window.innerHeight;
+                  lastIsLandscape = lockedWidth > lockedHeight;
+                  resetViewportZoomIfNeeded();
+                }
+                syncMobileViewport(!isFinal);
                 if (isFinal) {
                   triggerUnityResizeSync();
                 }
@@ -226,57 +362,94 @@
           }
         }
 
+        applyLockedCanvasSize();
+
         if (window.visualViewport) {
           window.visualViewport.addEventListener("resize", function() {
-            syncMobileViewport();
-            if (!isTextInputActive()) {
-              scheduleViewportRestore();
+            syncMobileViewport(false);
+            if (!isTextInputActive() && !getUnityMobileInputBar()) {
+              scheduleViewportRestore(true);
             }
           });
           window.visualViewport.addEventListener("scroll", function() {
-            syncMobileViewport();
-            if (!isTextInputActive()) {
-              scheduleViewportRestore();
+            syncMobileViewport(false);
+            if (!isTextInputActive() && !getUnityMobileInputBar()) {
+              scheduleViewportRestore(true);
             }
           });
         }
 
-        document.addEventListener("focusin", function() {
-          syncMobileViewport();
-          setTimeout(syncMobileViewport, 100);
-          setTimeout(syncMobileViewport, 300);
+        document.addEventListener("focusin", function(e) {
+          if (isUnityMobileInput(e.target)) {
+            styleAndPinInputBarToTop(e.target.parentElement);
+          }
+          syncMobileViewport(false);
+          setTimeout(function() { syncMobileViewport(false); }, 100);
+          setTimeout(function() { syncMobileViewport(false); }, 300);
         });
 
         document.addEventListener("focusout", function() {
-          scheduleViewportRestore();
+          scheduleViewportRestore(true);
         });
 
         window.addEventListener("resize", function() {
           if (isSyntheticResize) return;
-          scheduleViewportRestore();
+          if (isTextInputActive() || getUnityMobileInputBar()) {
+            syncMobileViewport(false);
+          } else {
+            scheduleViewportRestore(true);
+          }
         });
 
         window.addEventListener("orientationchange", function() {
-          scheduleViewportRestore();
+          setTimeout(function() {
+            if (!isTextInputActive() && !getUnityMobileInputBar()) {
+              lockedWidth = window.innerWidth;
+              lockedHeight = window.innerHeight;
+              lastIsLandscape = lockedWidth > lockedHeight;
+            }
+            scheduleViewportRestore(true);
+          }, 150);
         });
 
         if (typeof MutationObserver !== "undefined") {
           var observer = new MutationObserver(function() {
-            if (getUnityMobileInputBar()) {
-              syncMobileViewport();
-              setTimeout(syncMobileViewport, 100);
-              setTimeout(syncMobileViewport, 300);
+            var inputBar = getUnityMobileInputBar();
+            if (inputBar) {
+              styleAndPinInputBarToTop(inputBar);
+              syncMobileViewport(false);
             } else {
-              scheduleViewportRestore();
+              scheduleViewportRestore(true);
             }
           });
           observer.observe(document.body, { childList: true });
         }
-      } else {
-        config.matchWebGLToCanvasSize = false;
       }
 
-      createUnityInstance(canvas, config, (progress) => {
+      var loadingBar = document.querySelector("#loading-bar");
+      var loadingFill = document.querySelector("#loading-fill");
+      var fullscreenBtn = document.querySelector("#fullscreen-btn");
+
+      var unityConfig = {
+        arguments: [],
+        dataUrl: "Build/PickBuilds.data.unityweb",
+        frameworkUrl: "Build/PickBuilds.framework.js.unityweb",
+        codeUrl: "Build/PickBuilds.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "rallyall",
+        productName: "Football Pick 'em",
+        productVersion: "1.0.12626",
+        // matchWebGLToCanvasSize: false, // Uncomment this to separately control WebGL canvas render size and DOM element size.
+        // devicePixelRatio: 1, // Uncomment this to override low DPI rendering on high DPI displays.
+      };
+
+      if (isMobile) {
+        unityConfig.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      } else {
+        unityConfig.matchWebGLToCanvasSize = false;
+      }
+
+      createUnityInstance(canvas, unityConfig, (progress) => {
         loadingFill.style.width = (100 * progress) + "%";
       }).then((unityInstance) => {
         loadingBar.style.display = "none";
