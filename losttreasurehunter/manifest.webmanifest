@@ -1,0 +1,9 @@
+{
+  "name": "Lost Treasure Hunters",
+  "short_name": "Treasure Hunters",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#081624",
+  "theme_color": "#081624"
+}

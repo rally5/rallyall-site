@@ -1,134 +1,306 @@
 <!DOCTYPE html>
 <html lang="en-us">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <title>Unity Web Player | Lost Treasure Hunter</title>
-    <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
-  </head>
-  <body>
-    <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width=1280 height=720 tabindex="-1"></canvas>
-      <div id="unity-loading-bar">
-        <div id="unity-logo"></div>
-        <div id="unity-progress-bar-empty">
-          <div id="unity-progress-bar-full"></div>
-        </div>
-      </div>
-      <div id="unity-warning"> </div>
-      <div id="unity-footer">
-        <div id="unity-logo-title-footer"></div>
-        <div id="unity-fullscreen-button"></div>
-        <div id="unity-build-title">Lost Treasure Hunter</div>
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#081624">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="../images/RA_brandmark_B.png">
+  <title>Lost Treasure Hunters</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #081624;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #unity-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: #081624;
+    }
+
+    #unity-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #081624;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #unity-loading-bar {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(260px, 72vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    #unity-loading-title {
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-align: center;
+    }
+
+    #unity-progress-bar-empty {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    #unity-progress-bar-full {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #facc15);
+      transition: width 0.12s ease-out;
+    }
+
+    #unity-warning {
+      position: fixed;
+      left: 50%;
+      top: calc(12px + env(safe-area-inset-top));
+      transform: translateX(-50%);
+      max-width: min(520px, 90vw);
+      z-index: 40;
+      display: none;
+    }
+
+    #lth-fullscreen-btn {
+      position: fixed;
+      top: calc(8px + env(safe-area-inset-top));
+      right: calc(8px + env(safe-area-inset-right));
+      z-index: 30;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    #lth-fullscreen-btn:active {
+      transform: scale(0.96);
+    }
+
+    #lth-ios-tip {
+      position: fixed;
+      top: calc(46px + env(safe-area-inset-top));
+      right: calc(8px + env(safe-area-inset-right));
+      max-width: min(300px, calc(100vw - 16px));
+      z-index: 30;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: rgba(15, 23, 42, 0.92);
+      color: #e2e8f0;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    #lth-ios-tip-close {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 16px;
+      line-height: 1;
+      padding: 0 2px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="unity-loading-bar">
+      <div id="unity-loading-title">Lost Treasure Hunters</div>
+      <div id="unity-progress-bar-empty">
+        <div id="unity-progress-bar-full"></div>
       </div>
     </div>
-    <script>
-      var canvas = document.querySelector("#unity-canvas");
+    <div id="unity-warning"></div>
+    <button id="lth-fullscreen-btn" type="button" aria-label="Full Screen">&#x26F6; Full Screen</button>
+    <div id="lth-ios-tip" role="status">
+      <span>iPhone Safari: tap Share &#8594; Add to Home Screen for full screen</span>
+      <button id="lth-ios-tip-close" type="button" aria-label="Dismiss">&times;</button>
+    </div>
+  </div>
 
-      // Shows a temporary message banner/ribbon for a few seconds, or
-      // a permanent error message on top of the canvas if type=='error'.
-      // If type=='warning', a yellow highlight color is used.
-      // Modify or remove this function to customize the visually presented
-      // way that non-critical warnings and error messages are presented to the
-      // user.
+  <script>
+    (function () {
+      var container = document.getElementById("unity-container");
+      var canvas = document.getElementById("unity-canvas");
+      var loadingBar = document.getElementById("unity-loading-bar");
+      var progressBarFull = document.getElementById("unity-progress-bar-full");
+      var warningBanner = document.getElementById("unity-warning");
+      var fsBtn = document.getElementById("lth-fullscreen-btn");
+      var iosTip = document.getElementById("lth-ios-tip");
+      var iosTipClose = document.getElementById("lth-ios-tip-close");
+
       function unityShowBanner(msg, type) {
-        var warningBanner = document.querySelector("#unity-warning");
         function updateBannerVisibility() {
-          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+          warningBanner.style.display = warningBanner.children.length ? "block" : "none";
         }
-        var div = document.createElement('div');
+        var div = document.createElement("div");
         div.innerHTML = msg;
+        div.style.padding = "10px 14px";
+        div.style.borderRadius = "6px";
+        div.style.color = "#ffffff";
+        div.style.fontSize = "13px";
+        div.style.marginBottom = "6px";
+        div.style.background = type === "error" ? "rgba(185, 28, 28, 0.94)" : "rgba(217, 119, 6, 0.94)";
         warningBanner.appendChild(div);
-        if (type == 'error') div.style = 'background: red; padding: 10px;';
-        else {
-          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
-          setTimeout(function() {
-            warningBanner.removeChild(div);
-            updateBannerVisibility();
+        if (type !== "error") {
+          setTimeout(function () {
+            if (div.parentNode === warningBanner) {
+              warningBanner.removeChild(div);
+              updateBannerVisibility();
+            }
           }, 5000);
         }
         updateBannerVisibility();
       }
 
+      function syncContainerViewport() {
+        if (window.visualViewport) {
+          container.style.width = window.visualViewport.width + "px";
+          container.style.height = window.visualViewport.height + "px";
+        } else {
+          container.style.width = "100%";
+          container.style.height = "100dvh";
+        }
+      }
+
+      syncContainerViewport();
+      window.addEventListener("resize", syncContainerViewport);
+      window.addEventListener("orientationchange", syncContainerViewport);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncContainerViewport);
+      }
+
+      var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var isMobile = isIOS || /Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+      var isStandalone = window.navigator.standalone === true ||
+        (window.matchMedia && (window.matchMedia("(display-mode: fullscreen)").matches || window.matchMedia("(display-mode: standalone)").matches));
+      var fsRequestFn = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+      var tipDismissed = false;
+
+      function isFullscreenActive() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement || isStandalone);
+      }
+
+      function refreshFullscreenButton() {
+        if (tipDismissed || isStandalone || isFullscreenActive()) {
+          fsBtn.style.display = "none";
+          iosTip.style.display = "none";
+          return;
+        }
+        if (fsRequestFn || isIOS) {
+          fsBtn.style.display = "inline-flex";
+        }
+      }
+
+      fsBtn.addEventListener("click", function () {
+        if (fsRequestFn) {
+          try {
+            var promise = fsRequestFn.call(document.documentElement, { navigationUI: "hide" });
+            if (promise && typeof promise.catch === "function") {
+              promise.catch(function () {});
+            }
+          } catch (e) {
+            try {
+              fsRequestFn.call(document.documentElement);
+            } catch (ignored) {}
+          }
+        } else if (isIOS) {
+          iosTip.style.display = (iosTip.style.display === "flex") ? "none" : "flex";
+        }
+      });
+
+      iosTipClose.addEventListener("click", function () {
+        tipDismissed = true;
+        iosTip.style.display = "none";
+        fsBtn.style.display = "none";
+      });
+
+      document.addEventListener("fullscreenchange", refreshFullscreenButton);
+      document.addEventListener("webkitfullscreenchange", refreshFullscreenButton);
+      refreshFullscreenButton();
+
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/daceac24391859753f00d15538f321f5.loader.js";
+      var loaderUrl = buildUrl + "/8614175ffff59bec57c60ebc526a8682.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/8b0006472cc4084efe33e588f4a3b886.data.unityweb",
-        frameworkUrl: buildUrl + "/b8b03a09a910251c6afdfc3f0d32d424.framework.js.unityweb",
-        codeUrl: buildUrl + "/d0aef04441240d2a46ae5777d5552795.wasm.unityweb",
+        dataUrl: buildUrl + "/7c5e060257ab08b9ef9671a0e6468f66.data.unityweb",
+        frameworkUrl: buildUrl + "/9fe8a4f42aa961851c74849620b234b6.framework.js.unityweb",
+        codeUrl: buildUrl + "/3d91cf4c65f4911441e127da1c950ad8.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "RallyAll",
         productName: "Lost Treasure Hunters",
         productVersion: "1.0.0",
         showBanner: unityShowBanner,
-        // errorHandler: function(err, url, line) {
-        //    alert("error " + err + " occurred at line " + line);
-        //    // Return 'true' if you handled this error and don't want Unity
-        //    // to process it further, 'false' otherwise.
-        //    return true;
-        // },
+        matchWebGLToCanvasSize: true,
+        devicePixelRatio: isMobile
+          ? Math.min(window.devicePixelRatio || 1, 1.5)
+          : Math.min(window.devicePixelRatio || 1, 2)
       };
-
-      // By default, Unity keeps WebGL canvas render target size matched with
-      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
-      // Set this to false if you want to decouple this synchronization from
-      // happening inside the engine, and you would instead like to size up
-      // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
-
-      // If you would like all file writes inside Unity Application.persistentDataPath
-      // directory to automatically persist so that the contents are remembered when
-      // the user revisits the site the next time, uncomment the following line:
-      // config.autoSyncPersistentDataPath = true;
-      // This autosyncing is currently not the default behavior to avoid regressing
-      // existing user projects that might rely on the earlier manual
-      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
-      // expected to change.
-
-      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
-        // Mobile device style: fill the whole browser client area with the game canvas:
-
-        var meta = document.createElement('meta');
-        meta.name = 'viewport';
-        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
-        document.getElementsByTagName('head')[0].appendChild(meta);
-        document.querySelector("#unity-container").className = "unity-mobile";
-        canvas.className = "unity-mobile";
-
-        // To lower canvas resolution on mobile devices to gain some
-        // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
-
-
-      } else {
-        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-        canvas.style.width = "1280px";
-        canvas.style.height = "720px";
-      }
-
-      document.querySelector("#unity-loading-bar").style.display = "block";
 
       var script = document.createElement("script");
       script.src = loaderUrl;
-      script.onload = () => {
-        createUnityInstance(canvas, config, (progress) => {
-          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
-              }).then((unityInstance) => {
-                document.querySelector("#unity-loading-bar").style.display = "none";
-                document.querySelector("#unity-fullscreen-button").onclick = () => {
-                  unityInstance.SetFullscreen(1);
-                };
-
-              }).catch((message) => {
-                alert(message);
-              });
-            };
-
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (progress) {
+          progressBarFull.style.width = (100 * progress) + "%";
+        }).then(function () {
+          loadingBar.style.display = "none";
+        }).catch(function (message) {
+          unityShowBanner(message, "error");
+        });
+      };
+      script.onerror = function () {
+        unityShowBanner("Failed to load game loader.", "error");
+      };
       document.body.appendChild(script);
-
-    </script>
-    <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ba7833f0cd2d442abb13ebe98aa5c385"}'></script><!-- End Cloudflare Web Analytics -->
-  </body>
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ba7833f0cd2d442abb13ebe98aa5c385"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
 </html>
