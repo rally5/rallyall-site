@@ -4,13 +4,11 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#081624">
-  <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="../images/RA_brandmark_B.png">
-  <title>Lost Treasure Hunters</title>
+  <title>Lost Treasure Hunter</title>
   <style>
     html, body {
       margin: 0;
@@ -151,7 +149,7 @@
   <div id="unity-container">
     <canvas id="unity-canvas" tabindex="-1"></canvas>
     <div id="unity-loading-bar">
-      <div id="unity-loading-title">Lost Treasure Hunters</div>
+      <div id="unity-loading-title">Lost Treasure Hunter</div>
       <div id="unity-progress-bar-empty">
         <div id="unity-progress-bar-full"></div>
       </div>
@@ -166,6 +164,9 @@
 
   <script>
     (function () {
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+      });
       var container = document.getElementById("unity-container");
       var canvas = document.getElementById("unity-canvas");
       var loadingBar = document.getElementById("unity-loading-bar");
@@ -267,21 +268,21 @@
       refreshFullscreenButton();
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/1482dce2b75890e94b194f9db415ec0f.loader.js";
+      var loaderUrl = buildUrl + "/9d9923b258552e3d8b796d782d0257e0.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/b047130b80e3b73cc05319caa44964ec.data.unityweb",
+        dataUrl: buildUrl + "/5986beb7415537e1885efc25f9f3608c.data.unityweb",
         frameworkUrl: buildUrl + "/c64ee8a4b159add1f8cbc260416f05b1.framework.js.unityweb",
-        codeUrl: buildUrl + "/64bc11439c687daedf8ed455a6e21a90.wasm.unityweb",
+        codeUrl: buildUrl + "/fec4f4c94cc4deb8301e9a83b4dd0982.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "RallyAll",
-        productName: "Lost Treasure Hunters",
+        productName: "Lost Treasure Hunter",
         productVersion: "1.0.0",
         showBanner: unityShowBanner,
         matchWebGLToCanvasSize: true,
         devicePixelRatio: isMobile
-          ? Math.min(window.devicePixelRatio || 1, 1.5)
-          : Math.min(window.devicePixelRatio || 1, 2)
+          ? Math.min(window.devicePixelRatio || 1, 1.25)
+          : Math.min(window.devicePixelRatio || 1, 1.5)
       };
 
       var script = document.createElement("script");

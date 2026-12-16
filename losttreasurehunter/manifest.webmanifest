@@ -1,6 +1,6 @@
 {
-  "name": "Lost Treasure Hunters",
-  "short_name": "Treasure Hunters",
+  "name": "Lost Treasure Hunter",
+  "short_name": "Treasure Hunter",
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "any",
