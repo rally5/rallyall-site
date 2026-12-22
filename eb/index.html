@@ -9,7 +9,7 @@
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
-      <canvas id="unity-canvas" width=1280 height=720 tabindex="-1"></canvas>
+      <canvas id="unity-canvas" width=1920 height=1080 tabindex="-1"></canvas>
       <div id="unity-loading-bar">
         <div id="unity-logo"></div>
         <div id="unity-progress-bar-empty">
@@ -52,16 +52,16 @@
       }
 
       var buildUrl = "Build";
-      var loaderUrl = buildUrl + "/a36efb4b3e358a39d281c3e39a1e8ae4.loader.js";
+      var loaderUrl = buildUrl + "/26f3f1f347306b99e8326c2b08140c58.loader.js";
       var config = {
         arguments: [],
-        dataUrl: buildUrl + "/954dcc5012efb77c8ce363e927f63f8e.data.unityweb",
+        dataUrl: buildUrl + "/2c0f26bdbf4495d717159b0e41e6226c.data.unityweb",
         frameworkUrl: buildUrl + "/c2f98169f653c3ec482a5ed836152ada.framework.js.unityweb",
-        codeUrl: buildUrl + "/cfc28502b8305d27cd1dc5728d3bdaa2.wasm.unityweb",
+        codeUrl: buildUrl + "/5613360dc4f36cb512c7539794fb8603.wasm.unityweb",
         streamingAssetsUrl: "StreamingAssets",
-        companyName: "DefaultCompany",
+        companyName: "RallyAll",
         productName: "Empire Builder",
-        productVersion: "1.0",
+        productVersion: "1.1",
         showBanner: unityShowBanner,
         // errorHandler: function(err, url, line) {
         //    alert("error " + err + " occurred at line " + line);
@@ -104,8 +104,8 @@
 
       } else {
         // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
-        canvas.style.width = "1280px";
-        canvas.style.height = "720px";
+        canvas.style.width = "1920px";
+        canvas.style.height = "1080px";
       }
 
       document.querySelector("#unity-loading-bar").style.display = "block";
